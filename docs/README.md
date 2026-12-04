@@ -76,6 +76,7 @@ a step was read from, with how sure each item is.
 | verbum | [ttc-verbum(7)](research/verbum-preregistration.md) | [sources](research/verbum-sources.md) | scored |
 | mendacium | [ttc-mendacium(7)](research/mendacium-preregistration.md) | [sources](research/mendacium-sources.md) | scored |
 | repairs6 | [ttc-repairs6(7)](research/repairs6-preregistration.md) | | scored |
+| repairs7 | [ttc-repairs7(7)](research/repairs7-preregistration.md) | | predicted |
 
 ## BUGS
 
