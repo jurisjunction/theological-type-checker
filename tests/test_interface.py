@@ -235,7 +235,10 @@ def test_on_the_wire_a_result_is_key_sorted_and_a_refusal_is_bare_json():
     from theological_type_checker import server
     ok = anyio.run(server.server.call_tool, "check", {"parts": ["sspx", "lattice"], "max_branches": 2})
     text = ok.content[0].text
-    assert not ok.is_error and text == json.dumps(json.loads(text), indent=2, sort_keys=True, ensure_ascii=False)
+    # restated (rule 7): the text was pinned at mcp's indent of 2; mcp 2.4.0 (18 December 2026) writes it
+    # compact. The layout is the library's, the order of the keys the checker's: either layout, keys sorted
+    d = json.loads(text)
+    assert not ok.is_error and text in (json.dumps(d, indent=2, sort_keys=True, ensure_ascii=False), engine.dumps(d))
     bad = anyio.run(server.server.call_tool, "check", {"parts": [], "facts": "a.\nq(X :- p."})
     assert bad.is_error
     d = json.loads(bad.content[0].text)
