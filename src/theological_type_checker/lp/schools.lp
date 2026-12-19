@@ -48,8 +48,10 @@ distinction(opposition).          % relationis oppositio", read as deposit (TTC-
 % Why Christ does not contract original sin (TTC-CREED EC1): the deposit says
 % that he does not (DH 301), not why. Each reading supplies a slot.
 #program os_virginal.             % by the virginal conception: no propagation (ST I-II q.81 a.4)
+% @reading sin_in_christ/1 | why Christ contracts no original sin (DH 301 says that he does not)
 not_by_propagation(X) :- virginally_conceived(X).
 #program os_union.                % by the union itself: the nature assumed is holy
+% @reading sin_in_christ/1 | why Christ contracts no original sin (DH 301 says that he does not)
 preserved_from_os(X) :- incarnate(X).
 #program cand_os_by_immaculate_mother.   % a candidate reading: free because his mother was (TTC-CREED CE1d)
 not_by_propagation(X) :- incarnate(X), orig_hum(M,X), preserved_from_os(M).

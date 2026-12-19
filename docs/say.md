@@ -24,7 +24,7 @@ The sections, in order:
 | Section | Holds |
 | --- | --- |
 | header | The base's commit, the case, the parts; the date the law is read as of (`eval_date/1`); who encoded the facts. |
-| `ILL-FORMED` | Only where the result holds a violation: their count, then each, those in some branches marked so. The case does not type-check; the answers below are computed from it all the same. |
+| `ILL-FORMED` | Only where the result holds a violation: their count, then each, those in some branches marked so. The case does not type-check; the answers below are computed from it all the same. A violation the run has for want of a reading (`reading_not_loaded`) is followed by the parts that give one. |
 | `QUESTIONS` | Each question's values: settled, open, shadow, excluded. |
 | `IN EVERY BRANCH` | What holds whatever the branch, the violations aside. |
 | `DISPUTED` | A tree: for each assumption on a disputed fact or reading, what follows from it, said once. The checker does not decide between them. |

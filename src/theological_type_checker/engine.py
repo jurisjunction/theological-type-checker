@@ -377,23 +377,32 @@ def signatures(text: str, where: str = "facts") -> dict:
 
 _VOCAB: dict[str, dict] = {}
 _TAG_INPUT = re.compile(r"^%\s*@input\s+(\w+)/(\d+)\s*\|\s*(.*)$", re.M)
+_TAG_READING = re.compile(r"^#program\s+(\w+)|^%\s*@reading\s+(\w+)/(\d+)\s*\|\s*(.*)$", re.M)
 
 
 def vocabulary(texts: dict[str, str] | None = None) -> dict:
     """Every predicate of the base (with the fix method's added rules): what
     it writes, reads, derives and shows, and the slots its @input tags
-    declare. A snippet predicate outside it is an unknown slot."""
+    declare. A snippet predicate outside it is an unknown slot. And
+    `readings`: each violation a part answers (its @reading tag), with
+    those parts and what they say."""
     texts = dict(texts if texts is not None else base_texts())
     if _ADD.get():
         texts["add_rules"] = _ADD.get()
     key = hashlib.sha256(json.dumps(sorted(texts.items())).encode()).hexdigest()
     if key not in _VOCAB:
-        v = {"heads": set(), "reads": set(), "shown": set(), "derived": set(), "tagged": set()}
+        v = {"heads": set(), "reads": set(), "shown": set(), "derived": set(), "tagged": set(), "readings": {}}
         for f, t in texts.items():
             s = signatures(t, f)
             for k in ("heads", "reads", "shown", "derived"):
                 v[k] |= s[k]
             v["tagged"] |= {(m.group(1), int(m.group(2))) for m in _TAG_INPUT.finditer(t)}
+            part = "base"
+            for m in _TAG_READING.finditer(t):
+                part = m.group(1) or part
+                if m.group(2):
+                    by, _ = v["readings"].get((m.group(2), int(m.group(3))), ((), ""))
+                    v["readings"][(m.group(2), int(m.group(3)))] = (by + (part,), m.group(4).strip())
         if len(_VOCAB) > 8:
             _VOCAB.clear()
         _VOCAB[key] = v
@@ -413,6 +422,37 @@ def unknown_slots(facts: str, sigs: dict | None = None) -> list[str]:
     own = s["heads"] & (s["reads"] | s["shown"])
     found = (s["heads"] | s["reads"] | s["shown"]) - known - own
     return [f"unknown_slot({n}/{a})" for n, a in sorted(found)]
+
+
+def readings_not_loaded(parts, models) -> list[str]:
+    """reading_not_loaded(violation,part,...) for each violation found in every
+    model that some part answers with a reading (its @reading tag), when the
+    run loads none of those parts. The violation stands; it is the run's,
+    not yet a text's: load one of the parts and run again."""
+    sets = [{a for a in m if a.startswith("violation(")} for m in models]
+    every = sorted(set.intersection(*sets)) if sets else []
+    if not every:
+        return []
+    left, loaded, out = vocabulary()["readings"], set(expand_runtimes(parts)), []
+    for atom in every:
+        term = atom[len("violation("):-1]
+        name, args = split_args(term)
+        by, _ = left.get((name, len(args)), ((), ""))
+        if by and not loaded & set(by):
+            out.append(f"reading_not_loaded({','.join((term,) + by)})")
+    return out
+
+
+def readings_wanted(warnings) -> list[tuple]:
+    """(violation, the parts that give a reading, what they say) for each
+    reading_not_loaded among the warnings of a run."""
+    left, out = vocabulary()["readings"], []
+    for w in warnings:
+        name, args = split_args(w)
+        if name == "reading_not_loaded":
+            inner, inside = split_args(args[0])
+            out.append((args[0], tuple(args[1:]), left[(inner, len(inside))][1]))
+    return out
 
 
 _CONCLUSIONS: dict[str, tuple] = {}
@@ -663,6 +703,7 @@ def solve(parts, mode="one", facts="", max_models=0, timeout=None, show=()):
     out["sat"] = bool(res.satisfiable)
     if max_models and out["models"] >= max_models and not res.exhausted:
         out["truncated"] = True
+    out["warnings"] = warnings + readings_not_loaded(parts, out["all_models"])
     out["_parts"] = parts
     out["_facts"] = facts
     if mode == "branches":

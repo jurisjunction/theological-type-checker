@@ -418,6 +418,7 @@ part switch
 
 ```clingo
 #program os_virginal.             % by the virginal conception: no propagation (ST I-II q.81 a.4)
+% @reading sin_in_christ/1 | why Christ contracts no original sin (DH 301 says that he does not)
 not_by_propagation(X) :- virginally_conceived(X).
 ```
 
@@ -425,6 +426,7 @@ part switch
 
 ```clingo
 #program os_union.                % by the union itself: the nature assumed is holy
+% @reading sin_in_christ/1 | why Christ contracts no original sin (DH 301 says that he does not)
 preserved_from_os(X) :- incarnate(X).
 ```
 

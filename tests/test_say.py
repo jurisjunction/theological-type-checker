@@ -143,5 +143,12 @@ def test_a_case_that_does_not_type_check_says_so_first():
     assert "q(ic): no open; yes open" in text
 
 
+def test_a_violation_for_want_of_a_reading_names_the_parts_that_give_one():
+    want = "Load os_virginal or os_union, and run again."
+    text = report.render(["trinity", "creed"], version="X")
+    assert text.index("ILL-FORMED (1 violation") < text.index(want) < text.index("IN EVERY BRANCH")
+    assert want not in report.render(["trinity", "creed", "os_virginal", "ic", "cand_descent_alone"], version="X")
+
+
 def test_a_case_with_no_violation_has_no_ill_formed_section():
     assert "ILL-FORMED" not in report.render(["ic", "asof_1860"], version="X")

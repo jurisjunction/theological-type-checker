@@ -151,7 +151,7 @@ sentence(humanity_is_created, humanity, is_a_creature).
 part switch
 
 ```clingo
-#program creed.
+#program creed.                    % the creeds' persons and events (TTC-CREED; load with trinity; with os_virginal or os_union, why Christ contracts no original sin; and with ic, Mary preserved)
 incarnate(son).                    % the only-begotten Son made incarnate (Lateran IV, DH 801)
 created_person(mary). created_person(adam).
 gen(nativity,mary,son). in_nature(nativity,hum).    % born of the Virgin Mary, in his humanity (DH 422)

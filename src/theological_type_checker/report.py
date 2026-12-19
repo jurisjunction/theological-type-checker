@@ -186,6 +186,9 @@ def render(parts: list[str], facts: str = "", name: str = "case", atoms: bool = 
             item(a)
         for a in some_v:
             item(a, note="  [in some branches]")
+        for term, by, why in engine.readings_wanted(r.get("warnings", [])):
+            out.append(f"  {term} is the run's, not yet the case's: no part loaded says {why}.")
+            out.append(f"    Load {' or '.join(by)}, and run again.")
 
     if s["questions"]:
         out += ["", "QUESTIONS"]

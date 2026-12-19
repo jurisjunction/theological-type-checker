@@ -38,6 +38,63 @@ def test_rules_added_by_the_fix_method_count_as_known():
     assert engine.solve([], "branches", facts="newslot(a).")["warnings"] == ["unknown_slot(newslot/1)"]
 
 
+# ---------- readings not loaded -------------------------------------------------
+CREED_BARE = ["trinity", "creed"]
+NO_READING = "reading_not_loaded(sin_in_christ(son),os_virginal,os_union)"
+
+
+@pytest.mark.parametrize("parts", [["creed"], CREED_BARE, CREED_BARE + ["ic"], CREED_BARE + ["novissima_order"]])
+def test_the_creed_with_no_reading_of_why_christ_is_free_is_a_warning(parts):
+    # the violation stays (CE1 pins it); the warning says whose it is
+    r = engine.solve(parts, "branches")
+    assert "sin_in_christ(son)" in r["violations"]
+    assert r["warnings"] == [NO_READING]
+
+
+@pytest.mark.parametrize("reading", ["os_virginal", "os_union"])
+def test_each_part_the_warning_names_clears_it(reading):
+    r = engine.solve(CREED_BARE + [reading], "branches")
+    assert r["violations"] == [] and r["warnings"] == []
+
+
+def test_a_violation_that_stands_with_a_reading_loaded_is_not_warned():
+    r = engine.solve(CREED_BARE + ["os_virginal", "ic", "cand_descent_alone"], "branches")
+    assert "sin_in_christ(son)" in r["violations"] and r["warnings"] == []
+
+
+def test_a_violation_of_some_branches_only_is_not_warned():
+    # CE1d: the candidate reading fails in the branch 1600 left open; a reading is loaded
+    r = engine.solve(CREED_BARE + ["ic", "asof_1600", "cand_os_by_immaculate_mother"], "branches")
+    assert any("violation(sin_in_christ(son))" in m for m in r["all_models"]) and r["warnings"] == []
+
+
+def test_the_warning_follows_the_slots():
+    r = engine.solve(CREED_BARE, "branches", facts="sourse(s,3,truth,2000).")
+    assert r["warnings"] == ["unknown_slot(sourse/4)", NO_READING]
+
+
+def test_every_reading_tag_names_a_violation_of_the_base_and_parts_it_has():
+    base = "\n".join(engine.base_texts().values())
+    readings = engine.vocabulary()["readings"]
+    assert readings[("sin_in_christ", 1)][0] == ("os_virginal", "os_union")
+    assert sum(len(parts) for parts, _ in readings.values()) == len(re.findall(r"^%\s*@reading\b", base, re.M))
+    for (name, _), (parts, says) in readings.items():
+        assert f"violation({name}" in base and says
+        assert set(parts) <= set(engine.known_parts())
+
+
+@pytest.mark.parametrize("name", ["kernel_core.lp", "kernel_analogy.lp", "kernel_world.lp"])
+def test_the_kernel_tags_no_reading(name):
+    # why is the schools' (TTC-CREED EC1): the tag stands on the part that gives the reading
+    assert "@reading" not in (engine.LP_DIR / name).read_text()
+
+
+def test_a_reading_of_the_personal_layer_is_named_too():
+    tag = "#program os_mine.\n% @reading sin_in_christ/1 | why\nnot_by_propagation(X) :- incarnate(X).\n"
+    v = engine.vocabulary({**engine.base_texts(), "personal/mine.lp": tag})
+    assert v["readings"][("sin_in_christ", 1)][0] == ("os_virginal", "os_union", "os_mine")
+
+
 # ---------- the summary's schema (KEEP) ---------------------------------------
 def test_the_summary_carries_its_schema_and_warnings():
     s = engine.summary(engine.run_checked([], "sourse(s,3,truth,2000)."))

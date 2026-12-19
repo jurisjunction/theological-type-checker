@@ -27,7 +27,10 @@ compiled text.
 3. Enter the theology side: sources with tier, force, year, form, character.
 4. Enter the canon side: events, decrees, grants, acts. Link the two sides
    with `classification/3` and `premise/3`.
-5. Run `check`. Read the result as branches, not verdicts. A run uses the
+5. Run `check`, first on the parts alone, with no facts: a violation there
+   is the run's, not the text's (as with `creed`, under The incarnate, and
+   the warning `reading_not_loaded`). Then add the facts. Read the result
+   as branches, not verdicts. A run uses the
    default runtime unless it names one (`rt_thomist`, `rt_scotist`,
    `rt_suarezian`, `rt_palamite`; `rt_saussure`, `rt_vocal`, `rt_lingual`;
    `rt_bare` for none; two for a pair). Name a runtime when the answer
@@ -84,6 +87,20 @@ compiled text.
 | `in_nature(A,K)`, `changes_in(X,K)` | An act (a birth) or a change said of a person in nature `hum` or `div`. Say the nature: said of the person alone, a birth gives the Son a second principle and a change is change in God. |
 | `term_sort(T,suppositum)`, `pred_nature(P,K)`, `sentence(S,T,P)` | Predication (T5). A person's name takes only predicates of a nature the person has. |
 | `descends_from(P,adam)`, `caused_by(E,C)`, `happens_at(E,T)`, `next(E1,E2)`, `foreseen(E,C)` | The economy: descent, causes, the order of events (no cycle; not necessarily a line), merits foreseen. Causes ordered in time only with the part `causes_precede`. |
+
+The part `creed` is loaded with three others:
+
+- `trinity`, whose Son it makes incarnate.
+- `os_virginal` or `os_union`: why Christ contracts no original sin. He
+  descends from Adam through Mary, and the deposit says that he contracts
+  none (DH 301), not why: no human father, so no propagation (ST I-II q. 81
+  a. 4), or the union itself. With neither, the run reports
+  `sin_in_christ(son)`.
+- `ic`, where Mary is at issue. It says that she was preserved (DH 2803)
+  and does nothing for Christ: `ic` without a reading still reports
+  `sin_in_christ(son)`.
+
+The suite's set is `trinity`, `creed`, `os_virginal`, `ic`.
 
 ### Morality, sin, grace
 
@@ -463,6 +480,7 @@ under an unread predicate computes nothing), and `warnings`:
 | Warning | Meaning |
 | --- | --- |
 | `unknown_slot(Name/Arity)` | The base neither writes, reads, shows nor declares the predicate, and your facts do not both write and read it. A misspelling or a wrong arity, usually. The fact does nothing. |
+| `reading_not_loaded(Violation,Part,...)` | The violation is in every branch, the base leaves the answer to a reading, and the run loads none of the parts that give one. It is the run's, not yet the text's: load one of the parts named and run again. |
 
 A refused run returns one JSON object: `refused`, `gate`, `where` (`facts`,
 `add_rules`, `remove_lines`, `parts`, or a side of a case), `line`,

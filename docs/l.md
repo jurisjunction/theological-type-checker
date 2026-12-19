@@ -26,6 +26,15 @@ rules are about. A fence is read only to check that a `part` stands before
 a fence opening with `#program` (the part's name is read from that line),
 and, through clingo's own parser, to check the slots against the rules.
 
+A part that gives a reading a violation waits on says so with a tag, in
+its fence: `% @reading name/n | what the reading says`. The kernel says
+that Christ contracts no original sin, and leaves why to the schools, so
+`os_virginal` and `os_union` carry `@reading sin_in_christ/1`. Where the
+violation is in every branch and no part so tagged is loaded, `check`
+warns `reading_not_loaded` and names them
+([ttc-encoding(5)](encoding-guide.md), WARNINGS AND REFUSALS). The kernel
+names no school's part, and the tag is a comment: no rule reads it.
+
 Edit the `.l` file, then build. Never edit a rule file by hand.
 
 With `--home`, both also compile the personal layer's runtimes with the

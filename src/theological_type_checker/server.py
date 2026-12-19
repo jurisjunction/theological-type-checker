@@ -269,7 +269,10 @@ def check(parts: list[str], facts: str = "", max_branches: int = 30, max_models:
     found in every branch or only in some, and the branches themselves, each
     with what it rests on, what cleaves it, and what would bring it back;
     and `premises`: which of your predicates the base reads, and which it
-    does not (a fact under an unread one computes nothing).
+    does not (a fact under an unread one computes nothing); and `warnings`:
+    a predicate the base does not know, or a violation that is the run's
+    because no reading it waits on is loaded. Run the parts once with no
+    facts first: what they report alone is not the text's.
     Set optimize=True only for the search parts (lateran, rescue_*).
     """
     r = _run(parts, facts, max_models, timeout_s, optimize)
@@ -774,7 +777,8 @@ def grammar() -> dict:
         "runtimes": runtimes,
         "tools": tools,
         "refusal": {"fields": list(engine.REFUSAL_FIELDS), "gates": dict(engine.REFUSAL_GATES)},
-        "warnings": {"unknown_slot": inspect.cleandoc(engine.unknown_slots.__doc__)},
+        "warnings": {"unknown_slot": inspect.cleandoc(engine.unknown_slots.__doc__),
+                     "reading_not_loaded": inspect.cleandoc(engine.readings_not_loaded.__doc__)},
     })
 
 
